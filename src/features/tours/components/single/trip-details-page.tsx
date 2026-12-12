@@ -4,7 +4,9 @@ import { useTripQuery } from "@/src/features/tours/api/get-trip";
 import { useTripReviewsQuery } from "@/src/features/tours/api/get-reviews";
 import type { Trip } from "@/src/features/tours/types/trip";
 import { extractIdFromSlug, generateSlug } from "@/src/features/tours/utils/slugify";
-import { useEffect } from "react";
+import { trackViewItem } from "@/src/lib/gtm";
+import { useLocale } from "next-intl";
+import { useEffect, useRef } from "react";
 
 import { TripHeader } from "./trip-header";
 import { TripGallery } from "./trip-gallery";
@@ -22,7 +24,9 @@ interface TripDetailsPageProps {
 }
 
 export function TripDetailsPage({ slug, initialTrip }: TripDetailsPageProps) {
+  const locale = useLocale();
   const tripId = extractIdFromSlug(slug);
+  const lastTrackedTripIdRef = useRef<number | null>(null);
 
   const { data: trip, isLoading: isTripLoading, error: tripError } = useTripQuery(
     tripId as number,
@@ -43,6 +47,13 @@ export function TripDetailsPage({ slug, initialTrip }: TripDetailsPageProps) {
       }
     }
   }, [trip, slug, tripId]);
+
+  useEffect(() => {
+    if (trip && lastTrackedTripIdRef.current !== trip.id) {
+      lastTrackedTripIdRef.current = trip.id;
+      trackViewItem(trip, locale);
+    }
+  }, [trip, locale]);
 
   if (!tripId) {
     return (

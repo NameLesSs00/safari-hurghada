@@ -10,6 +10,7 @@ import { useCreateBookingMutation, type TripBookingInput } from "../api/create-b
 import { formatPrice } from "@/src/features/tours/utils/format-price";
 import type { AppLocale } from "@/src/i18n/locales";
 import { useCartStore } from "@/src/store/use-cart-store";
+import { trackApplyPromo, trackPurchase } from "@/src/lib/gtm";
 
 interface CheckoutFormProps {
   onDiscountChange: (amount: number) => void;
@@ -58,6 +59,12 @@ export function CheckoutForm({
           }),
         );
         onDiscountChange(data.discountEuro);
+        trackApplyPromo({
+          coupon,
+          discountAmount: data.discountEuro,
+          currencyName,
+          locale,
+        });
       },
       onError: () => {
         setCouponError(t("coupon.invalid"));
@@ -94,6 +101,12 @@ export function CheckoutForm({
       },
       {
         onSuccess: (data) => {
+          trackPurchase({
+            booking: data,
+            coupon: appliedCoupon,
+            currencyName,
+            locale,
+          });
           setLastBooking(data);
           clearCart(); // Clear cart after successful booking
           router.push("/checkout/success");

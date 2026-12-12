@@ -4,10 +4,12 @@ import { useState, useEffect } from "react";
 import Image from "next/image";
 import { AppImage } from "@/src/shared/components/app-image";
 import { useRouter } from "next/navigation";
+import { useLocale } from "next-intl";
 import { X, Calendar, Users, ShoppingCart, ArrowRight, Check, MapPin } from "lucide-react";
 import type { Trip } from "@/src/features/tours/types/trip";
 import { useCartStore } from "@/src/store/use-cart-store";
 import { formatPrice } from "@/src/features/tours/utils/format-price";
+import { trackAddToCart } from "@/src/lib/gtm";
 import { AvailabilityDatePicker } from "./availability-date-picker";
 import { QuantitySelector } from "./quantity-selector";
 import { BookingSummary } from "./booking-summary";
@@ -28,6 +30,7 @@ export function AvailabilityModal({
   const [childCount, setChildCount] = useState(0);
   const [isAdded, setIsAdded] = useState(false);
   const router = useRouter();
+  const locale = useLocale();
   const addItem = useCartStore((state) => state.addItem);
 
   const primaryImage =
@@ -73,13 +76,16 @@ export function AvailabilityModal({
     const day = String(selectedDate.getDate()).padStart(2, "0");
     const dateStr = `${year}-${month}-${day}`;
 
-    addItem({
+    const cartItem = {
       id: `${trip.id}-${dateStr}`,
       trip,
       date: dateStr,
       adultCount,
       childCount,
-    });
+    };
+
+    addItem(cartItem);
+    trackAddToCart(cartItem, locale);
 
     setIsAdded(true);
     setTimeout(() => {
@@ -94,13 +100,16 @@ export function AvailabilityModal({
     const day = String(selectedDate.getDate()).padStart(2, "0");
     const dateStr = `${year}-${month}-${day}`;
 
-    addItem({
+    const cartItem = {
       id: `${trip.id}-${dateStr}`,
       trip,
       date: dateStr,
       adultCount,
       childCount,
-    });
+    };
+
+    addItem(cartItem);
+    trackAddToCart(cartItem, locale);
 
     onClose();
     router.push("/checkout");

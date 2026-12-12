@@ -21,6 +21,7 @@ import { WhatsAppIcon } from "@/src/shared/components/icons";
 import { useCartStore } from "@/src/store/use-cart-store";
 import type { AppLocale } from "@/src/i18n/locales";
 import { SITE } from "@/src/shared/config/site-config";
+import { trackWhatsAppClick } from "@/src/lib/gtm";
 
 export default function CheckoutSuccessPage() {
   const locale = useLocale() as AppLocale;
@@ -43,6 +44,12 @@ export default function CheckoutSuccessPage() {
       message += `${nl}*Total Price:* €${lastBooking.totalPrice.toFixed(2)}${nl}${nl}`;
     }
     message += `Could you please confirm the pickup time and details for my trip?`;
+
+    trackWhatsAppClick({
+      source: "checkout_voucher",
+      locale,
+      bookingId: lastBooking?.id,
+    });
 
     window.open(`https://wa.me/${SITE.contact.whatsapp}?text=${message}`, "_blank");
   };

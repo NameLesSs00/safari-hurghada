@@ -1,10 +1,12 @@
 "use client";
 
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { WhatsAppIcon } from "@/src/shared/components/icons";
 import { whatsappUrl } from "@/src/shared/config/site-config";
+import { trackWhatsAppClick } from "@/src/lib/gtm";
 
 export function WhatsAppButton() {
+  const locale = useLocale();
   const headerT = useTranslations("Header");
   const footerT = useTranslations("Footer");
   
@@ -21,6 +23,12 @@ export function WhatsAppButton() {
         href={whatsappUrl()}
         target="_blank"
         rel="noopener noreferrer"
+        onClick={() =>
+          trackWhatsAppClick({
+            source: "floating_button",
+            locale,
+          })
+        }
         className="flex size-14 items-center justify-center rounded-full bg-[#25D366] text-white shadow-lg transition-transform hover:scale-110 sm:size-16"
         aria-label={footerT("chatOnWhatsApp")}
       >

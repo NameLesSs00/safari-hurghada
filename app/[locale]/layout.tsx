@@ -3,9 +3,13 @@ import { NextIntlClientProvider } from "next-intl";
 import { notFound } from "next/navigation";
 import { setRequestLocale } from "next-intl/server";
 import type { Metadata } from "next";
+import { GoogleTagManager } from "@next/third-parties/google";
 
 import { routing } from "@/src/i18n/routing";
 import { LocalBusinessJsonLd } from "@/src/components/json-ld";
+import { GtmPageView } from "@/src/components/gtm-page-view";
+import { CookieConsentBanner } from "@/src/components/cookie-consent-banner";
+import { GTM_ID, getConsentInitScript } from "@/src/lib/gtm";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
@@ -131,6 +135,25 @@ export default async function LocaleLayout({
 
   return (
     <NextIntlClientProvider>
+      {GTM_ID ? (
+        <>
+          <script
+            id="gtm-consent-default"
+            dangerouslySetInnerHTML={{ __html: getConsentInitScript() }}
+          />
+          <GoogleTagManager gtmId={GTM_ID} />
+          <noscript>
+            <iframe
+              src={`https://www.googletagmanager.com/ns.html?id=${GTM_ID}`}
+              height="0"
+              width="0"
+              style={{ display: "none", visibility: "hidden" }}
+            />
+          </noscript>
+          <GtmPageView />
+          <CookieConsentBanner />
+        </>
+      ) : null}
       <LocalBusinessJsonLd />
       {children}
     </NextIntlClientProvider>

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
 import { ChevronRight, Home, ShoppingBag, ArrowRight } from "lucide-react";
@@ -8,6 +8,7 @@ import { CheckoutForm } from "@/src/features/checkout/components/checkout-form";
 import { CheckoutSummary } from "@/src/features/checkout/components/checkout-summary";
 import { useCartStore } from "@/src/store/use-cart-store";
 import type { AppLocale } from "@/src/i18n/locales";
+import { trackBeginCheckout } from "@/src/lib/gtm";
 
 function CheckoutContent() {
   const { items } = useCartStore();
@@ -15,6 +16,14 @@ function CheckoutContent() {
   const t = useTranslations("CheckoutPage.empty");
 
   const [discountEuro, setDiscountEuro] = useState(0);
+  const hasTrackedCheckoutRef = useRef(false);
+
+  useEffect(() => {
+    if (items.length > 0 && !hasTrackedCheckoutRef.current) {
+      hasTrackedCheckoutRef.current = true;
+      trackBeginCheckout(items, locale);
+    }
+  }, [items, locale]);
 
   if (items.length === 0) {
     return (

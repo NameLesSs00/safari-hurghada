@@ -1,11 +1,12 @@
 "use client";
 
 import { useState } from "react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { motion, type Variants } from "framer-motion";
 import { MessageSquare, Phone, Send, User } from "lucide-react";
 import { WhatsAppIcon } from "@/src/shared/components/icons";
 import { SITE, whatsappUrl } from "@/src/shared/config/site-config";
+import { trackContactSubmit } from "@/src/lib/gtm";
 
 const formVariants: Variants = {
   hidden: { opacity: 0, y: 24 },
@@ -14,6 +15,7 @@ const formVariants: Variants = {
 
 export function ContactForm() {
   const [form, setForm] = useState({ name: "", whatsapp: "", message: "" });
+  const locale = useLocale();
   const t = useTranslations("ContactPage.form");
 
   const handleChange = (
@@ -24,6 +26,7 @@ export function ContactForm() {
     e.preventDefault();
     if (!form.name.trim() || !form.whatsapp.trim() || !form.message.trim()) return;
 
+    trackContactSubmit(locale);
     const message = `Hello ${SITE.brand.name}!\n\nNew Inquiry from Website:\n• Name: ${form.name.trim()}\n• WhatsApp: ${form.whatsapp.trim()}\n• Message: ${form.message.trim()}`;
     window.open(whatsappUrl(message), "_blank");
   };

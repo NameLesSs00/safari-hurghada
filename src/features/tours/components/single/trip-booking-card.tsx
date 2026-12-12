@@ -1,11 +1,13 @@
 "use client";
 
 import { useState } from "react";
+import { useLocale } from "next-intl";
 import { Clock, User, Users, Calendar, ShieldCheck, Zap, Sparkles } from "lucide-react";
 import type { Trip } from "@/src/features/tours/types/trip";
 import { formatPrice } from "@/src/features/tours/utils/format-price";
 import { WhatsAppIcon } from "@/src/shared/components/icons";
 import { SITE, whatsappUrl } from "@/src/shared/config/site-config";
+import { trackWhatsAppClick } from "@/src/lib/gtm";
 import { AvailabilityModal } from "./availability-modal";
 
 interface TripBookingCardProps {
@@ -13,6 +15,7 @@ interface TripBookingCardProps {
 }
 
 export function TripBookingCard({ trip }: TripBookingCardProps) {
+  const locale = useLocale();
   const [isModalOpen, setIsModalOpen] = useState(false);
 
   const whatsappMessage = `Hello ${SITE.brand.name}! I am interested in booking "${trip.name}". Could you please check availability and pricing for me?`;
@@ -115,6 +118,14 @@ export function TripBookingCard({ trip }: TripBookingCardProps) {
             href={whatsappUrl(whatsappMessage)}
             target="_blank"
             rel="noopener noreferrer"
+            onClick={() =>
+              trackWhatsAppClick({
+                source: "trip_booking_card",
+                locale,
+                tripId: trip.id,
+                tripName: trip.name,
+              })
+            }
             className="w-full rounded-2xl border border-emerald-200 bg-emerald-50/70 py-3 text-center text-sm font-bold text-emerald-700 transition-all hover:bg-emerald-100 hover:border-emerald-300 flex items-center justify-center gap-2"
           >
             <WhatsAppIcon className="size-4 text-[#25D366]" />

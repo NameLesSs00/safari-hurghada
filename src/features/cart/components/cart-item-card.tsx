@@ -10,6 +10,7 @@ import type { CartItem } from "@/src/store/use-cart-store";
 import { formatPrice } from "@/src/features/tours/utils/format-price";
 import { generateTripSlug } from "@/src/features/tours/utils/slugify";
 import type { AppLocale } from "@/src/i18n/locales";
+import { trackRemoveFromCart } from "@/src/lib/gtm";
 
 interface CartItemCardProps {
   item: CartItem;
@@ -92,7 +93,10 @@ export function CartItemCard({ item, onRemove }: CartItemCardProps) {
           {/* Remove Button */}
           <button
             type="button"
-            onClick={() => onRemove(item.id)}
+            onClick={() => {
+              trackRemoveFromCart(item, locale);
+              onRemove(item.id);
+            }}
             aria-label={t("removeAria", { name: item.trip.name })}
             className="flex shrink-0 items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-500 transition-all hover:border-rose-200 hover:bg-rose-50 hover:text-rose-600 cursor-pointer shadow-2xs"
           >
