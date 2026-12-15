@@ -151,9 +151,9 @@ export default async function LocaleLayout({
             />
           </noscript>
           <GtmPageView />
-          <CookieConsentBanner />
         </>
       ) : null}
+      <CookieConsentBanner />
       <LocalBusinessJsonLd />
       {children}
     </NextIntlClientProvider>

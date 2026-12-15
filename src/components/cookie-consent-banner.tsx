@@ -5,7 +5,6 @@ import { Cookie, ShieldCheck } from "lucide-react";
 import { useLocale } from "next-intl";
 
 import {
-  GTM_ID,
   getStoredConsent,
   updateGtmConsent,
   type ConsentStatus,
@@ -54,7 +53,6 @@ function subscribeNoop() {
 }
 
 function getClientShouldShowBanner(): boolean {
-  if (!GTM_ID) return false;
   return getStoredConsent() === null;
 }
 
