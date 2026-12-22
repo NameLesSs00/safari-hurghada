@@ -1,6 +1,5 @@
 "use client";
 
-import { useState, useEffect } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
@@ -17,15 +16,11 @@ import {
 import type { AppLocale } from "@/src/i18n/locales";
 
 export function Footer() {
-  const locale = useLocale() as AppLocale;
+  const localeKey = useLocale();
+  const locale = localeKey as AppLocale;
   const footerT = useTranslations("Footer");
   const navT = useTranslations("Navigation");
   const { data: tripTypes } = useTripTypesQuery();
-  const [mounted, setMounted] = useState(false);
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
 
   function getLocalizedHref(href: string) {
     return href;
@@ -53,7 +48,7 @@ export function Footer() {
   ];
 
   const categoriesToDisplay =
-    mounted && tripTypes && tripTypes.length > 0
+    tripTypes && tripTypes.length > 0
       ? tripTypes.map((cat) => ({ id: cat.id, name: cat.name.trim() }))
       : defaultCategories;
 
@@ -272,9 +267,34 @@ export function Footer() {
 
         {/* Bottom Bar: Copyright & Powered by Tech Gear Solutions */}
         <div className="mt-12 pt-6 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-400">
-          <p>
-            © {new Date().getFullYear()} Safari Hurghada. {footerT("allRightsReserved")}
-          </p>
+          <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 sm:justify-start">
+            <p>
+              © {new Date().getFullYear()} Safari Hurghada. {footerT("allRightsReserved")}
+            </p>
+            <button
+              type="button"
+              onClick={() => window.dispatchEvent(new Event("open-cookie-settings"))}
+              className="cursor-pointer text-slate-300 underline decoration-white/20 underline-offset-4 transition-colors hover:text-[#F36F21]"
+            >
+              {({
+                en: "Cookie settings",
+                de: "Cookie-Einstellungen",
+                fr: "Paramètres des cookies",
+                pl: "Ustawienia cookies",
+              } satisfies Record<string, string>)[localeKey]}
+            </button>
+            <Link
+              href={`/${locale}/cookie-policy`}
+              className="text-slate-300 underline decoration-white/20 underline-offset-4 transition-colors hover:text-[#F36F21]"
+            >
+              {({
+                en: "Cookie policy",
+                de: "Cookie-Richtlinie",
+                fr: "Politique relative aux cookies",
+                pl: "Polityka cookies",
+              } satisfies Record<string, string>)[localeKey]}
+            </Link>
+          </div>
           <p className="flex items-center gap-1.5 text-slate-400">
             <span>Powered by</span>
             <a

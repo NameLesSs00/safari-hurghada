@@ -6,8 +6,16 @@ import type { CartItem } from "@/src/store/use-cart-store";
 
 export const GTM_ID = process.env.NEXT_PUBLIC_GTM_ID?.trim() || "";
 export const CONSENT_STORAGE_KEY = "safari_hurghada_consent_v1";
+export const CONSENT_STORAGE_VERSION = 1;
+export const CONSENT_MAX_AGE_MS = 180 * 24 * 60 * 60 * 1000;
 
 export type ConsentStatus = "granted" | "denied";
+
+interface StoredConsent {
+  version: typeof CONSENT_STORAGE_VERSION;
+  status: ConsentStatus;
+  expiresAt: number;
+}
 
 export interface GtmEcommerceItem {
   item_id: string;
@@ -94,7 +102,23 @@ window.gtag = window.gtag || gtag;
   try {
     saved = window.localStorage.getItem(${JSON.stringify(CONSENT_STORAGE_KEY)});
   } catch (e) {}
-  var state = saved === "granted" ? "granted" : "denied";
+  var state = "denied";
+  if (saved) {
+    try {
+      var parsed = JSON.parse(saved);
+      if (
+        parsed &&
+        parsed.version === ${CONSENT_STORAGE_VERSION} &&
+        (parsed.status === "granted" || parsed.status === "denied") &&
+        typeof parsed.expiresAt === "number" &&
+        parsed.expiresAt > Date.now()
+      ) {
+        state = parsed.status;
+      }
+    } catch (e) {
+      if (saved === "granted") state = "granted";
+    }
+  }
   gtag("consent", "default", {
     ad_storage: state,
     analytics_storage: state,
@@ -113,7 +137,15 @@ export function updateGtmConsent(status: ConsentStatus): void {
   if (!isBrowser()) return;
 
   try {
-    window.localStorage.setItem(CONSENT_STORAGE_KEY, status);
+    const storedConsent: StoredConsent = {
+      version: CONSENT_STORAGE_VERSION,
+      status,
+      expiresAt: Date.now() + CONSENT_MAX_AGE_MS,
+    };
+    window.localStorage.setItem(
+      CONSENT_STORAGE_KEY,
+      JSON.stringify(storedConsent),
+    );
   } catch {
     // Ignore storage quota / privacy mode errors
   }
@@ -142,9 +174,26 @@ export function getStoredConsent(): ConsentStatus | null {
   if (!isBrowser()) return null;
   try {
     const value = window.localStorage.getItem(CONSENT_STORAGE_KEY);
-    if (value === "granted" || value === "denied") {
-      return value;
+    if (!value) return null;
+
+    try {
+      const stored = JSON.parse(value) as Partial<StoredConsent>;
+      if (
+        stored.version === CONSENT_STORAGE_VERSION &&
+        (stored.status === "granted" || stored.status === "denied") &&
+        typeof stored.expiresAt === "number"
+      ) {
+        if (stored.expiresAt > Date.now()) {
+          return stored.status;
+        }
+        window.localStorage.removeItem(CONSENT_STORAGE_KEY);
+        return null;
+      }
+    } catch {
+      // Treat malformed or legacy values as no consent choice.
     }
+
+    window.localStorage.removeItem(CONSENT_STORAGE_KEY);
   } catch {
     // Ignore storage access errors
   }

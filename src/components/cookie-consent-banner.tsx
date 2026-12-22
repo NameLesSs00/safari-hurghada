@@ -1,8 +1,9 @@
 "use client";
 
-import { useState, useSyncExternalStore } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { Cookie, ShieldCheck } from "lucide-react";
 import { useLocale } from "next-intl";
+import Link from "next/link";
 
 import {
   getStoredConsent,
@@ -14,7 +15,10 @@ interface BannerCopy {
   title: string;
   description: string;
   accept: string;
+  deny: string;
   reject: string;
+  policy: string;
+  settings: string;
 }
 
 const COPY_BY_LOCALE: Record<string, BannerCopy> = {
@@ -23,28 +27,40 @@ const COPY_BY_LOCALE: Record<string, BannerCopy> = {
     description:
       "We use cookies and analytics to improve your booking experience, measure site performance, and personalize tour offers.",
     accept: "Accept all",
+    deny: "Deny",
     reject: "Essential only",
+    policy: "Cookie policy",
+    settings: "Cookie settings",
   },
   de: {
     title: "Wir schätzen Ihre Privatsphäre",
     description:
       "Wir verwenden Cookies und Analysen, um Ihr Buchungserlebnis zu verbessern, die Leistung zu messen und Tourangebote anzupassen.",
     accept: "Alle akzeptieren",
+    deny: "Ablehnen",
     reject: "Nur essenzielle",
+    policy: "Cookie-Richtlinie",
+    settings: "Cookie-Einstellungen",
   },
   fr: {
     title: "Nous respectons votre vie privée",
     description:
       "Nous utilisons des cookies et des outils d'analyse pour améliorer votre expérience de réservation et mesurer les performances du site.",
     accept: "Tout accepter",
+    deny: "Refuser",
     reject: "Essentiels uniquement",
+    policy: "Politique relative aux cookies",
+    settings: "Paramètres des cookies",
   },
   pl: {
     title: "Szanujemy Twoją prywatność",
     description:
       "Używamy plików cookie i narzędzi analitycznych, aby ulepszyć proces rezerwacji, mierzyć wydajność strony i dopasowywać oferty wycieczek.",
     accept: "Akceptuj wszystkie",
+    deny: "Odrzuć",
     reject: "Tylko niezbędne",
+    policy: "Polityka cookies",
+    settings: "Ustawienia cookies",
   },
 };
 
@@ -63,18 +79,31 @@ function getServerShouldShowBanner(): boolean {
 export function CookieConsentBanner() {
   const locale = useLocale();
   const [dismissed, setDismissed] = useState(false);
+  const [isSettings, setIsSettings] = useState(false);
   const shouldShow = useSyncExternalStore(
     subscribeNoop,
     getClientShouldShowBanner,
     getServerShouldShowBanner,
   );
 
-  if (!shouldShow || dismissed) return null;
+  useEffect(() => {
+    const openSettings = () => {
+      setIsSettings(true);
+      setDismissed(false);
+    };
+
+    window.addEventListener("open-cookie-settings", openSettings);
+    return () =>
+      window.removeEventListener("open-cookie-settings", openSettings);
+  }, []);
+
+  if ((!shouldShow && !isSettings) || dismissed) return null;
 
   const copy = COPY_BY_LOCALE[locale] ?? COPY_BY_LOCALE.en;
 
   const handleChoice = (status: ConsentStatus) => {
     updateGtmConsent(status);
+    setIsSettings(false);
     setDismissed(true);
   };
 
@@ -100,6 +129,13 @@ export function CookieConsentBanner() {
             {copy.description}
           </p>
 
+          <Link
+            href={`/${locale}/cookie-policy`}
+            className="mt-1.5 inline-block text-xs font-semibold text-[#1E232A] underline decoration-slate-300 underline-offset-2 hover:text-[#F36F21]"
+          >
+            {copy.policy}
+          </Link>
+
           <div className="mt-3.5 flex flex-wrap items-center gap-2">
             <button
               type="button"
@@ -107,6 +143,13 @@ export function CookieConsentBanner() {
               className="rounded-xl bg-[#F36F21] px-4 py-2 text-xs font-bold text-white shadow-sm shadow-orange-500/20 transition-all hover:bg-[#d95c12] active:scale-[0.98] cursor-pointer"
             >
               {copy.accept}
+            </button>
+            <button
+              type="button"
+              onClick={() => handleChoice("denied")}
+              className="rounded-xl border border-slate-300 bg-white px-4 py-2 text-xs font-semibold text-slate-700 transition-all hover:bg-slate-50 active:scale-[0.98] cursor-pointer"
+            >
+              {copy.deny}
             </button>
             <button
               type="button"
