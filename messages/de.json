@@ -90,7 +90,15 @@
     "saveTrip": "Tour merken",
     "unsaveTrip": "Aus gemerkten Touren entfernen",
     "contactForPrice": "Preis auf Anfrage",
-    "defaultDescription": "Erleben Sie ein unvergessliches Abenteuer mit geführten Ausflügen in Hurghada."
+    "defaultDescription": "Erleben Sie ein unvergessliches Abenteuer mit geführten Ausflügen in Hurghada.",
+    "homeFilters": {
+      "all": "Alle Touren",
+      "safari": "Safari, Quad & Buggy",
+      "sea": "Meer, Inseln & Tauchen",
+      "horse": "Reiten",
+      "dolphin": "Delfin-Touren",
+      "cairoLuxor": "Kairo & Luxor"
+    }
   },
   "PopularDestinations": {
     "eyebrow": "TOP REISEZIELE",

@@ -90,7 +90,15 @@
     "saveTrip": "Zapisz wycieczkę",
     "unsaveTrip": "Usuń z zapisanych",
     "contactForPrice": "Cena na zapytanie",
-    "defaultDescription": "Przeżyj niezapomnianą przygodę z wycieczkami z przewodnikiem w Hurghadzie."
+    "defaultDescription": "Przeżyj niezapomnianą przygodę z wycieczkami z przewodnikiem w Hurghadzie.",
+    "homeFilters": {
+      "all": "Wszystkie wycieczki",
+      "safari": "Safari, Quady i Buggy",
+      "sea": "Morze, Wyspy i Nurkowanie",
+      "horse": "Jazda konna",
+      "dolphin": "Wycieczki z delfinami",
+      "cairoLuxor": "Kair i Luksor"
+    }
   },
   "PopularDestinations": {
     "eyebrow": "NAJLEPSZE DESTYNACJE",

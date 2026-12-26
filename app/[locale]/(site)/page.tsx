@@ -6,7 +6,28 @@ import { BlogsSection } from "@/src/features/blogs/components/blogs-section";
 import { HomeGallerySection } from "@/src/features/gallery/components/home-gallery-section";
 import { PopularDestinationsSection } from "@/src/features/destinations/components/popular-destinations-section";
 import { WhyUsSection } from "@/src/features/why-us/components/why-us-section";
+import type { Trip, TripsResponse } from "@/src/features/tours/types/trip";
+import { normalizeTrip } from "@/src/features/tours/utils/normalize-trip";
+import { getApiUrl, getLanguageHeaders } from "@/src/shared/config/api";
 import type { Metadata } from "next";
+
+async function getInitialHomeTrips(locale: string): Promise<Trip[]> {
+  try {
+    const response = await fetch(
+      getApiUrl("/api/Trips?PageSize=100&PageNumber=1"),
+      {
+        headers: getLanguageHeaders(locale),
+        next: { revalidate: 300 },
+      },
+    );
+    if (!response.ok) return [];
+    const json: TripsResponse = await response.json();
+    if (!json.success || !Array.isArray(json.data)) return [];
+    return json.data.map(normalizeTrip);
+  } catch {
+    return [];
+  }
+}
 
 export async function generateMetadata({
   params,
@@ -44,12 +65,19 @@ export async function generateMetadata({
   };
 }
 
-export default function Home() {
+export default async function Home({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}) {
+  const { locale } = await params;
+  const initialTrips = await getInitialHomeTrips(locale);
+
   return (
     <>
       <HeroSection />
+      <ToursSection initialTrips={initialTrips} />
       <CategoriesSection />
-      <ToursSection />
       <PopularDestinationsSection />
       <WhyUsSection />
       <HomeGallerySection />

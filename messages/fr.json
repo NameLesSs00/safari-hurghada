@@ -90,7 +90,15 @@
     "saveTrip": "Enregistrer le circuit",
     "unsaveTrip": "Retirer des favoris",
     "contactForPrice": "Prix sur demande",
-    "defaultDescription": "Vivez une aventure inoubliable avec des excursions guidées à Hurghada."
+    "defaultDescription": "Vivez une aventure inoubliable avec des excursions guidées à Hurghada.",
+    "homeFilters": {
+      "all": "Tous les circuits",
+      "safari": "Safari, Quad & Buggy",
+      "sea": "Mer, Îles & Plongée",
+      "horse": "Équitation",
+      "dolphin": "Excursions Dauphins",
+      "cairoLuxor": "Le Caire & Louxor"
+    }
   },
   "PopularDestinations": {
     "eyebrow": "DESTINATIONS PRINCIPALES",

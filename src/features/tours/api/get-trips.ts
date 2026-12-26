@@ -83,7 +83,10 @@ export function useTripsInfiniteQuery(options: UseTripsQueryOptions = {}) {
   });
 }
 
-export function useTripsQuery(options: UseTripsQueryOptions = {}) {
+export function useTripsQuery(
+  options: UseTripsQueryOptions = {},
+  queryOptions?: { initialData?: Trip[] },
+) {
   const locale = useLocale() as AppLocale;
 
   return useQuery({
@@ -99,6 +102,7 @@ export function useTripsQuery(options: UseTripsQueryOptions = {}) {
       options.searchItem,
     ],
     queryFn: () => fetchTrips({ options, locale }),
+    initialData: queryOptions?.initialData,
     placeholderData: keepPreviousData,
     staleTime: 1000 * 60 * 5, // 5 minutes
   });
